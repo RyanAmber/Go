@@ -1,10 +1,24 @@
 import unittest
 import numpy as np
-from src.game import Game
+from src.game import Game, GameUI
 from src.utils import Stone
 from tests.utils import (
     capture1, capture2, capture3,
     self_destruct1, self_destruct2, self_destruct3)
+
+class TestCoordinateParsing(unittest.TestCase):
+    def setUp(self):
+        self.ui = GameUI({
+            'black_stone': 'b',
+            'white_stone': 'w',
+            'board_size': 19,
+            'enable_self_destruct': True,
+        })
+
+    def test_numeric_coordinates_match_letter_coordinates(self):
+        self.assertEqual(self.ui._parse_coordinates('10 10'), (10, 10))
+        self.assertEqual(self.ui._parse_coordinates('10 10'),
+                         self.ui._parse_coordinates('A A'))
 
 class TestBoard(unittest.TestCase):
     '''

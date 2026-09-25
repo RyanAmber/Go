@@ -1,6 +1,7 @@
 import copy
 import random
 
+from src.Rplayer import Rplayer
 from src.board import Board
 from src.utils import Stone, make_2d_array, get_opposite_stone
 from src.group import Group, GroupManager
@@ -287,9 +288,9 @@ class GameUI(object):
             if len(moves)==0 or len(oppMoves)==0:
                 return 'pass'
             move=random.choice(moves)
-        #else:
-        #your AI
-        #just set different numbers of player to different versions
+        else:
+            player=Rplayer(player,team)
+            move=player.get_move(self.game)
         return self._parse_move(move)
         
     
@@ -327,9 +328,6 @@ class GameUI(object):
             _label_to_coord('C') --> 12
         '''
         if label.isnumeric():
-            coord = int(label)
-            if coord >= 10:
-                raise InvalidInputException
             return int(label)
         if label.isalpha() and label >= 'A':
             diff = ord(label) - ord('A')
