@@ -196,7 +196,7 @@ class GameUI(object):
         while not self.game.is_over():
             is_turn_over = False
             self.game.render_board()
-            print(self.game.get_legal_moves(self.turn))
+            #print(self.game.get_legal_moves(self.turn))
 
             while not is_turn_over:
                 if self.turn==Stone.BLACK:
@@ -225,17 +225,13 @@ class GameUI(object):
         '''
         scores = self.game.get_scores()
         black_score = scores[Stone.BLACK]
-        white_score = scores[Stone.WHITE]
+        white_score = scores[Stone.WHITE]+6
 
         print(f'Black score: {black_score}')
         print(f'White score: {white_score}')
-
-        if black_score == white_score:
-            print('The result is a tie!')
-        else:
-            winner = Stone.BLACK if black_score > white_score else Stone.WHITE
-            winner = self._get_player_name(winner)
-            print(f'The winner is {winner}!')        
+        winner = Stone.BLACK if black_score > white_score else Stone.WHITE
+        winner = self._get_player_name(winner)
+        print(f'The winner is {winner}!')        
 
     def _place_stone(self, move):
         '''

@@ -15,16 +15,16 @@ if __name__ == '__main__':
             size=int(input("Enter board size: "))
         except ValueError:
             print("Must be an integer")
-    while player1<0 or player1>2:
+    while player1<0 or player1>3:
         try:
-            player1=int(input("Who is player 1?: [0] Random, [1] Human, [2] AI"))
+            player1=int(input("Who is playing BLACK?: [0] Random, [1] Human, [2] AI"))
         except ValueError:
             print("Must be an integer in the player list")
-    while player2<0 or player2>2:
-            try:
-                player2=int(input("Who is player 2?: [0] Random, [1] Human, [2] AI"))
-            except ValueError:
-                print("Must be an integer in the player list")
+    while player2<0 or player2>3:
+        try:
+            player2=int(input("Who is playing WHITE?: [0] Random, [1] Human, [2] AI"))
+        except ValueError:
+            print("Must be an integer in the player list")
     config={
         'board_size': size,
         'black_stone': '○',

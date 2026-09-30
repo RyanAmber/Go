@@ -85,6 +85,9 @@ class Group(object):
         new_group.coords.add(merge_coord)
         return new_group
 
+    def __str__(self):
+        return str(self.liberties)
+
     def assign_group(self, g):
         '''
         Assign a parent group `g` to this group
