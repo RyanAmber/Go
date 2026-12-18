@@ -1,5 +1,6 @@
 import unittest
 import numpy as np
+from unittest.mock import patch
 from src.game import Game, GameUI
 from src.utils import Stone
 from tests.utils import (
@@ -176,3 +177,54 @@ class TestScore(unittest.TestCase):
         scores = self.game.get_scores()
         self.assertEqual(scores[Stone.BLACK], 9)
         self.assertEqual(scores[Stone.WHITE], 0)
+
+
+class TestLegalMoves(unittest.TestCase):
+    def setUp(self):
+        self.game = Game({
+            'black_stone': 'b',
+            'white_stone': 'w',
+            'board_size': 5,
+            'enable_self_destruct': False,
+            'games': 1,
+        })
+
+    def test_empty_board_moves_are_checked_without_simulating(self):
+        expected = [f'{y} {x}' for y in range(5) for x in range(5)]
+        with patch.object(self.game, 'create_copy',
+                          side_effect=AssertionError('unexpected copy')), \
+                patch.object(self.game, '_place_stone',
+                             side_effect=AssertionError('unexpected simulation')):
+            self.assertEqual(self.game.get_legal_moves(Stone.BLACK), expected)
+
+    def test_suicide_is_not_legal(self):
+        for y, x in ((0, 1), (2, 1), (1, 0), (1, 2)):
+            self.game.place_white(y, x)
+
+        self.assertNotIn('1 1', self.game.get_legal_moves(Stone.BLACK))
+
+    def test_capture_is_legal(self):
+        for y, x in ((0, 1), (2, 1), (1, 2)):
+            self.game.place_black(y, x)
+        self.game.place_white(1, 1)
+
+        self.assertIn('1 0', self.game.get_legal_moves(Stone.BLACK))
+
+    def test_ko_recapture_is_not_legal(self):
+        moves = (
+            (Stone.BLACK, 2, 2),
+            (Stone.BLACK, 3, 1),
+            (Stone.BLACK, 4, 2),
+            (Stone.WHITE, 2, 3),
+            (Stone.WHITE, 3, 4),
+            (Stone.WHITE, 4, 3),
+            (Stone.BLACK, 3, 3),
+            (Stone.WHITE, 3, 2),
+        )
+        for stone, y, x in moves:
+            if stone == Stone.BLACK:
+                self.game.place_black(y, x)
+            else:
+                self.game.place_white(y, x)
+
+        self.assertNotIn('3 3', self.game.get_legal_moves(Stone.BLACK))

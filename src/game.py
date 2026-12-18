@@ -17,10 +17,10 @@ class Game(object):
             self.board = Board(config)
         else:
             self.board = board
-
         self.board_size = config['board_size']
         self.player1 = config.get('player1', 0)
         self.player2 = config.get('player2', 0)
+        self.printable= False if self.player1==4 and self.player2==4 else True
 
         if gm is None:
             self.gm = GroupManager(self.board,
@@ -154,26 +154,19 @@ class Game(object):
                     scores[next(iter(owners))] += len(region)
 
         return scores
-    def get_legal_moves(self,team):
-        moves=[]
-        for i in range (self.board_size):
-            for j in range(self.board_size):
-                try:
-                    new_board=self.create_copy()
-                    success=new_board._place_stone(team,i,j)
-                    #print(new_board.board)
-                    if success:
-                        if team==Stone.BLACK:
-                            if new_board.board[i][j]==Stone.BLACK:
-                                moves.append(str(i)+" "+str(j))
-                        else:
-                            if new_board.board[i][j]==Stone.WHITE:
-                                moves.append(str(i)+" "+str(j))
-                except KoException:
-                    x=1
-                except SelfDestructException:
-                    x=1
+    def get_legal_moves(self, team):
+        moves = []
+        for y in range(self.board_size):
+            for x in range(self.board_size):
+                if self.gm.is_legal_move(team, y, x):
+                    moves.append(f'{y} {x}')
         return moves
+    def random_move(self,team):
+        moves=self.get_legal_moves(team)
+        if not moves:
+            raise ValueError(f'No legal moves available for {team}')
+        y,x=random.choice(moves).split()
+        return int(y),int(x)
 
 
 class GameUI(object):
@@ -195,7 +188,8 @@ class GameUI(object):
         '''
         while not self.game.is_over():
             is_turn_over = False
-            self.game.render_board()
+            if self.game.printable:
+                self.game.render_board()
             #print(self.game.get_legal_moves(self.turn))
 
             while not is_turn_over:
@@ -214,10 +208,16 @@ class GameUI(object):
                     is_turn_over = True
                 else:
                     is_turn_over = self._place_stone(move)
+                if is_turn_over and self.game.printable:
+                    if move=="pass":
+                        print("Passed")
+                    else:
+                        print("Move= "+str(move[0])+" "+str(move[1]))
 
             self._switch_turns()
+        winner=self._display_result()
+        return winner
 
-        self._display_result()
 
     def _display_result(self):
         '''
@@ -231,7 +231,8 @@ class GameUI(object):
         print(f'White score: {white_score}')
         winner = Stone.BLACK if black_score > white_score else Stone.WHITE
         winner = self._get_player_name(winner)
-        print(f'The winner is {winner}!')        
+        print(f'The winner is {winner}!')  
+        return winner      
 
     def _place_stone(self, move):
         '''

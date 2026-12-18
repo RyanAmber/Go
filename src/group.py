@@ -204,6 +204,45 @@ class GroupManager(object):
         '''
         return self._get_group(y1, x1) == self._get_group(y2, x2)
 
+    def is_legal_move(self, stone, y, x):
+        '''
+        Check whether a move leaves the played stone on the board without
+        copying or simulating the move.
+        '''
+        if stone not in (Stone.BLACK, Stone.WHITE):
+            return False
+        if not (0 <= y < self.board.board_size and
+                0 <= x < self.board.board_size):
+            return False
+        if self.board[y, x] != Stone.EMPTY:
+            return False
+
+        opposite_stone = get_opposite_stone(stone)
+        has_liberty = False
+        captured_count = 0
+        captured_coord = None
+
+        for ly, lx in self.board.get_liberty_coords(y, x):
+            neighbor_stone = self.board[ly, lx]
+            if neighbor_stone == Stone.EMPTY:
+                has_liberty = True
+                continue
+
+            group = self._get_group(ly, lx)
+            if neighbor_stone == stone:
+                if group.has_liberty((y, x)) and group.num_liberties > 1:
+                    has_liberty = True
+            elif neighbor_stone == opposite_stone:
+                if group.has_liberty((y, x)) and group.num_liberties == 1:
+                    captured_count += 1
+                    captured_coord = (ly, lx)
+                    has_liberty = True
+
+        if captured_count == 1 and captured_coord == self._ko:
+            return False
+
+        return has_liberty
+
     def undo_stone(self, y, x):
         '''
         Undo the move at the specified coordinate.
